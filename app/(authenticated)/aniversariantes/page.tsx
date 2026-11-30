@@ -570,29 +570,24 @@ export default function AniversariantesPage() {
                                // Pega o número de telefone (primeira linha vinculada)
                                const phone = colab.linhas?.[0] ? `${colab.linhas[0].ddd}${colab.linhas[0].numero}`.replace(/\D/g, '') : null;
 
-                               // Se tem telefone, prioriza WhatsApp mesmo como fallback de Parabéns
-                               if (phone) {
-                                 const message = montarMensagemAniversario(colab, voucherThisYear);
-                                 
-                                 const encodedMessage = encodeURIComponent(message);
-                                 
-                                 return (
-                                   <Button 
-                                     key={`wa-btn-highlight-${colab.id}`}
-                                     className="bg-emerald-500 text-white rounded-xl h-10 px-4 font-black uppercase text-[9px] tracking-widest hover:bg-emerald-600 transition-all shadow-md"
-                                     onClick={(e) => {
-                                       e.stopPropagation();
-                                       handleEnviarComArte(colab, `https://api.whatsapp.com/send?phone=55${phone}&text=${encodedMessage}`);
-                                     }}
-                                   >
-                                     <Smartphone className="w-3.5 h-3.5 mr-1.5" />
-                                     Enviar Parabéns
-                                   </Button>
-                                 );
-                               }
+                               // Sem linha vinculada, o WhatsApp abre sem destinatário e o contato é escolhido na hora
+                               const message = montarMensagemAniversario(colab, voucherThisYear);
+                               const encodedMessage = encodeURIComponent(message);
 
-                               // Caso contrário, não exibe botão de contato
-                               return null;
+                               return (
+                                 <Button 
+                                   key={`wa-btn-highlight-${colab.id}`}
+                                   className="bg-emerald-500 text-white rounded-xl h-10 px-4 font-black uppercase text-[9px] tracking-widest hover:bg-emerald-600 transition-all shadow-md"
+                                   title={phone ? undefined : 'Sem linha vinculada: escolha o contato no WhatsApp'}
+                                   onClick={(e) => {
+                                     e.stopPropagation();
+                                     handleEnviarComArte(colab, `https://api.whatsapp.com/send?${phone ? `phone=55${phone}&` : ''}text=${encodedMessage}`);
+                                   }}
+                                 >
+                                   <Smartphone className="w-3.5 h-3.5 mr-1.5" />
+                                   Enviar Parabéns
+                                 </Button>
+                               );
                              })()}
                           </div>
                         </div>
@@ -734,28 +729,24 @@ export default function AniversariantesPage() {
                                   const { alreadyReceivedThisYear } = checkEligibility(colab.data_admissao, colab.data_nascimento, colab.vouchers);
                                   const phone = colab.linhas?.[0] ? `${colab.linhas[0].ddd}${colab.linhas[0].numero}`.replace(/\D/g, '') : null;
                                   
-                                  if (phone) {
-                                    const voucherThisYear = findVoucherDoAno(colab.vouchers);
+                                  const voucherThisYear = findVoucherDoAno(colab.vouchers);
+                                  const message = montarMensagemAniversario(colab, voucherThisYear);
+                                  const encodedMessage = encodeURIComponent(message);
 
-                                    const message = montarMensagemAniversario(colab, voucherThisYear);
-                                    
-                                    const encodedMessage = encodeURIComponent(message);
-                                    
-                                    return (
-                                      <Button 
-                                        variant="ghost" 
-                                        size="icon"
-                                        className="h-7 w-7 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleEnviarComArte(colab, `https://api.whatsapp.com/send?phone=55${phone}&text=${encodedMessage}`);
-                                        }}
-                                      >
-                                        <Smartphone className="w-3 h-3" />
-                                      </Button>
-                                    );
-                                  }
-                                  return null;
+                                  return (
+                                    <Button 
+                                      variant="ghost" 
+                                      size="icon"
+                                      className="h-7 w-7 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm"
+                                      title={phone ? undefined : 'Sem linha vinculada: escolha o contato no WhatsApp'}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleEnviarComArte(colab, `https://api.whatsapp.com/send?${phone ? `phone=55${phone}&` : ''}text=${encodedMessage}`);
+                                      }}
+                                    >
+                                      <Smartphone className="w-3 h-3" />
+                                    </Button>
+                                  );
                                 })()}
                               </div>
                             </div>
