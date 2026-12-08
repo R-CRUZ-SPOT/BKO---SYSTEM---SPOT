@@ -126,6 +126,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.log("Auth event:", event);
         if (event === 'SIGNED_OUT') {
            sessionStorage.removeItem('ais_last_activity');
+           sessionStorage.removeItem('ais_access_logged');
         }
         
         if (mounted) {
@@ -158,6 +159,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
+  // Conta 1 acesso por sessão do navegador (não por refresh/troca de aba).
+  const registrarAcesso = async () => {
+    if (sessionStorage.getItem('ais_access_logged')) return;
+    sessionStorage.setItem('ais_access_logged', '1');
+    try {
+      const { error } = await supabase.rpc('registrar_acesso');
+      if (error) sessionStorage.removeItem('ais_access_logged');
+    } catch {
+      sessionStorage.removeItem('ais_access_logged');
+    }
+  };
+
   const fetchProfile = async (userId: string) => {
     try {
       const { data, error } = await supabase
@@ -168,6 +181,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
       if (!error && data) {
         setProfile(data as UserProfile);
+        registrarAcesso();
       }
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -178,6 +192,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signOut = async () => {
     sessionStorage.removeItem('ais_last_activity');
+    sessionStorage.removeItem('ais_access_logged');
     await supabase.auth.signOut();
   };
 

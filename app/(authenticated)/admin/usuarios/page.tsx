@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { motion } from 'motion/react';
-import { ShieldCheck, Mail, Calendar, UserPlus, Info } from 'lucide-react';
+import { ShieldCheck, Mail, Calendar, UserPlus, Info, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dataCache } from '@/lib/data-cache';
 
@@ -42,6 +42,9 @@ export default function UsuariosAdminPage() {
       setLoading(false);
     }
   }
+
+  // 1º dia do mês atual (yyyy-MM-01), mesmo formato da coluna access_month
+  const mesAtual = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 8) + '01';
 
   if (profile?.role !== 'ADMIN') {
     return (
@@ -85,20 +88,23 @@ export default function UsuariosAdminPage() {
         <CardContent className="p-0">
           <Table
             containerClassName="max-h-[calc(100vh-320px)] overflow-auto custom-scrollbar"
-            className="min-w-[800px] border-separate border-spacing-0 relative"
+            className="min-w-[1100px] border-separate border-spacing-0 relative"
           >
             <TableHeader>
               <TableRow className="hover:bg-transparent border-none">
                 <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Usuário</TableHead>
                 <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Perfil de Acesso</TableHead>
                 <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Data de Registro</TableHead>
+                <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Acessos (Total)</TableHead>
+                <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Acessos (Mês)</TableHead>
+                <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Último Acesso</TableHead>
                 <TableHead className="sticky top-0 z-50 bg-white py-4 px-6 text-[11px] font-bold uppercase tracking-wider text-zinc-500 text-right border-b border-zinc-200 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-20">
+                    <TableCell colSpan={7} className="text-center py-20">
                       <div className="flex flex-col items-center gap-3">
                         <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full" />
                         <span className="text-xs font-medium text-zinc-400">Autenticando permissões...</span>
@@ -107,7 +113,7 @@ export default function UsuariosAdminPage() {
                   </TableRow>
                 ) : profiles.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-20 text-zinc-400 text-sm">
+                    <TableCell colSpan={7} className="text-center py-20 text-zinc-400 text-sm">
                       Nenhum usuário encontrado na base de dados.
                     </TableCell>
                   </TableRow>
@@ -139,6 +145,20 @@ export default function UsuariosAdminPage() {
                         <div className="flex items-center gap-2 text-sm text-zinc-500">
                           <Calendar className="w-3.5 h-3.5 opacity-50" />
                           {new Date(p.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
+                        <span className="text-sm font-bold text-zinc-700 tabular-nums">{p.access_count ?? 0}</span>
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
+                        <span className="text-sm font-bold text-zinc-700 tabular-nums">{p.access_month === mesAtual ? (p.access_count_month ?? 0) : 0}</span>
+                      </TableCell>
+                      <TableCell className="px-6 py-4">
+                        <div className="flex items-center gap-2 text-sm text-zinc-500">
+                          <Clock className="w-3.5 h-3.5 opacity-50" />
+                          {p.last_access_at
+                            ? new Date(p.last_access_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                            : 'Nunca acessou'}
                         </div>
                       </TableCell>
                       <TableCell className="px-6 py-4 text-right">
