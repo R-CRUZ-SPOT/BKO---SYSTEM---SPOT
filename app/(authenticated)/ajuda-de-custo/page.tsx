@@ -75,8 +75,10 @@ export default function CalculoPage() {
       .map((r) => ({ r, av: dados.avulsos.get(r.colaborador.id) }))
       .filter((x): x is { r: typeof x.r; av: NonNullable<typeof x.av> } => !!x.av && x.av.dif_dias.length > 0)
       .map((x) => {
-        const atuais = new Map(diferencasParaFolha(diferencasDeValor(x.r.colaborador, dados.entrada)).map((d) => [d.data, d.novo]));
-        const igual = x.av.dif_dias.length === atuais.size && x.av.dif_dias.every((d) => atuais.get(d.data) === d.novo);
+        const chave = (d: { data: string; novo: number }) => `${d.data}|${d.novo}`;
+        const atuais = diferencasParaFolha(diferencasDeValor(x.r.colaborador, dados.entrada)).map(chave).sort();
+        const salvas = x.av.dif_dias.map(chave).sort();
+        const igual = atuais.length === salvas.length && atuais.every((k, i) => k === salvas[i]);
         return { ...x, igual };
       })
       .filter((x) => !x.igual);
@@ -84,7 +86,7 @@ export default function CalculoPage() {
   const [atualizandoDif, setAtualizandoDif] = useState(false);
 
   async function atualizarDifDesatualizado() {
-    if (!dados) return;
+    if (!dados || atualizandoDif || loading) return;
     const ok = window.confirm(
       `Recalcular o DIF - AJC de ${difDesatualizado.length} promotor(es) com os valores cadastrados hoje?\n\nA parte calculada é substituída (se não houver mais diferença, ela é removida). Valores digitados manualmente no DIF - AJC são mantidos.`
     );
@@ -109,13 +111,14 @@ export default function CalculoPage() {
         return toast.error('Erro ao atualizar: ' + error.message);
       }
     }
-    setAtualizandoDif(false);
     toast.success('DIF - AJC atualizado.');
     avisarAcertosMudaram();
-    carregar();
+    await carregar();
+    setAtualizandoDif(false);
   }
 
   async function aplicarDiferencas() {
+    if (aplicandoDif || loading) return;
     const totalGeral = r2(diferencasPendentes.reduce((s, x) => s + x.total, 0));
     const ok = window.confirm(
       `Aplicar no DIF - AJC de ${diferencasPendentes.length} promotor(es) as diferenças de valor dos dias já pagos?\n\nTotal: ${moeda(totalGeral)} (negativo = desconto). Você ainda pode ajustar cada um pelo botão de avulsos antes de fechar.`
@@ -138,11 +141,14 @@ export default function CalculoPage() {
       }),
       { onConflict: 'competencia,colaborador_id' }
     );
-    setAplicandoDif(false);
-    if (error) return toast.error('Erro ao aplicar: ' + error.message);
+    if (error) {
+      setAplicandoDif(false);
+      return toast.error('Erro ao aplicar: ' + error.message);
+    }
     toast.success('Diferenças aplicadas no DIF - AJC.');
     avisarAcertosMudaram();
-    carregar();
+    await carregar();
+    setAplicandoDif(false);
   }
 
   // competência que já começou (ou passou): em geral já foi paga, então o cálculo é só uma simulação com os dados de hoje

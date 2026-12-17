@@ -151,7 +151,7 @@ export async function carregarEntrada(competencia: string): Promise<Carregamento
   }
 
   const ocorrencias = await buscarTudo<any>((from, to) =>
-    supabase.from('ajuda_custo_ocorrencias').select('*').gte('data_fim', janelaInicio).range(from, to)
+    supabase.from('ajuda_custo_ocorrencias').select('*').gte('data_fim', janelaInicio).order('id').range(from, to)
   );
 
   const diasPendentes = await buscarTudo<any>((from, to) =>
@@ -161,6 +161,8 @@ export async function carregarEntrada(competencia: string): Promise<Carregamento
       .is('descontado_item_id', null)
       .gte('data', janelaInicio)
       .lt('data', `${competencia}-01`)
+      // sem ORDER BY a paginação do Postgres não é estável: linhas podem vir duplicadas ou faltar entre as páginas
+      .order('id')
       .range(from, to)
   );
 
@@ -557,7 +559,7 @@ async function carregarPreviaDashboard(): Promise<DadosDashboard> {
   const hoje = new Date().toLocaleDateString('sv-SE');
   const inicio = [hoje, `${competencia}-01`].sort()[0];
   const ocorrencias = await buscarTudo<any>((from, to) =>
-    supabase.from('ajuda_custo_ocorrencias').select('colaborador_id, tipo, data_inicio, data_fim, colaboradores(nome)').gte('data_fim', inicio).range(from, to)
+    supabase.from('ajuda_custo_ocorrencias').select('colaborador_id, tipo, data_inicio, data_fim, colaboradores(nome)').gte('data_fim', inicio).order('id').range(from, to)
   );
   const nomes = new Map<string, string>(ocorrencias.map((o: any) => [o.colaborador_id as string, (o.colaboradores?.nome ?? '—') as string]));
 
@@ -595,6 +597,7 @@ export async function carregarDashboard(meses: number): Promise<DadosDashboard> 
             .from('ajuda_custo_itens')
             .select('lancamento_id, colaborador_id, bruto, descontos, valor_pagar, saldo_devedor, dias_trabalhados, detalhes, colaboradores(nome, matricula)')
             .in('lancamento_id', lancamentos.map((l: any) => l.id))
+            .order('id')
             .range(from, to)
         )
       : Promise.resolve([] as any[]),
@@ -623,7 +626,7 @@ export async function carregarDashboard(meses: number): Promise<DadosDashboard> 
   // ocorrências do intervalo dos lançamentos até hoje (para "afastados hoje" sempre há dados)
   const inicio = competencias[0] ? `${competencias[0]}-01` : new Date().toLocaleDateString('sv-SE');
   const ocorrencias = await buscarTudo<any>((from, to) =>
-    supabase.from('ajuda_custo_ocorrencias').select('colaborador_id, tipo, data_inicio, data_fim, colaboradores(nome)').gte('data_fim', inicio).range(from, to)
+    supabase.from('ajuda_custo_ocorrencias').select('colaborador_id, tipo, data_inicio, data_fim, colaboradores(nome)').gte('data_fim', inicio).order('id').range(from, to)
   );
   const nomes = new Map<string, string>(ocorrencias.map((o: any) => [o.colaborador_id as string, (o.colaboradores?.nome ?? '—') as string]));
 
