@@ -316,7 +316,7 @@ function TermoDocument({
 export default function TermosPage() {
   const [tipoTermo, setTipoTermo] = useState<TipoTermo>('recebimento');
   const [colaboradores, setColaboradores] = useState<Colaborador[]>([]);
-  const [selectedColaboradorId, setSelectedColaboradorId] = useState<string>('');
+  const [selectedColaboradorId, setSelectedColaboradorId] = useState<string>(SEM_COLABORADOR);
   const [produtos, setProdutos] = useState<Produto[]>([]);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
