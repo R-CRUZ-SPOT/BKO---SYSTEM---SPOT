@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { BadgeTmp } from './badge-tmp';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { type Avulso, DIAS_SEMANA, ehCltOuMkt, ehTemporario, type ResultadoColaborador, diaSemana, formatarData, moeda, nomeCompetencia, r2, saldoDevedorFinal, valorTotalLancar } from '@/lib/ajuda-custo';
+import { ehDiaNaoUtil, type Avulso, DIAS_SEMANA, ehCltOuMkt, ehTemporario, type ResultadoColaborador, diaSemana, formatarData, moeda, nomeCompetencia, r2, saldoDevedorFinal, valorTotalLancar } from '@/lib/ajuda-custo';
 import { FAIXAS_SALARIO, ROTULO_FAIXA, faixaDoPercentual, percentualDoSalario } from '@/lib/salario';
 import { cn } from '@/lib/utils';
 
@@ -63,7 +63,7 @@ export function linhaDeResultado(r: ResultadoColaborador, av?: Avulso): LinhaLan
     supervisor: r.colaborador.supervisor ?? null,
     salario: r.colaborador.salario ?? null,
     dias: r.diasTrabalhados,
-    uteis: r.dias.filter((d) => !d.motivo?.startsWith('Feriado')).length,
+    uteis: r.dias.filter((d) => !ehDiaNaoUtil(d.motivo)).length,
     descontados: r.descontos.length,
     bruto: r.bruto,
     descontos: r.totalDescontos,
@@ -98,7 +98,7 @@ export function linhaDeItemSalvo(item: any): LinhaLancamento {
     supervisor: null, // preenchido depois (carregarSupervisores)
     salario: null, // preenchido depois (carregarSalarios)
     dias: item.dias_trabalhados,
-    uteis: item.dias_trabalhados + (det.dias_excluidos ?? []).filter((d: any) => !String(d.motivo ?? '').startsWith('Feriado')).length,
+    uteis: item.dias_trabalhados + (det.dias_excluidos ?? []).filter((d: any) => !ehDiaNaoUtil(String(d.motivo ?? ''))).length,
     descontados: (det.descontos ?? []).length,
     bruto: Number(item.bruto),
     descontos: Number(item.descontos),
@@ -147,7 +147,7 @@ const PERSONALIZADA = 'personalizada';
 /** Percentual da ajuda (bruto do mês) sobre o salário; null sem salário. */
 const pctSalarioDe = (l: LinhaLancamento) => percentualDoSalario(l.bruto, l.salario);
 /** Mês com ausência (férias, atestado, falta, desligamento): o bruto fica menor e o percentual não é o cheio. */
-const mesParcial = (l: LinhaLancamento) => l.excluidos.some((d) => !String(d.motivo ?? '').startsWith('Feriado'));
+const mesParcial = (l: LinhaLancamento) => l.excluidos.some((d) => !ehDiaNaoUtil(String(d.motivo ?? '')));
 
 /** Número com 2 casas, sem o "R$" (a tabela é toda em reais; economiza largura). */
 const n2 = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -358,7 +358,7 @@ export function TabelaLancamento({
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-6 px-1" />
                 <TableHead className={cn(TH, 'px-2')}>Promotor</TableHead>
-                <TableHead title="Dias com valor no mês, sem feriados" className={cn(TH, 'px-2 text-center')}>Úteis</TableHead>
+                <TableHead title="Dias com valor no mês, sem feriados e folgas" className={cn(TH, 'px-2 text-center')}>Úteis</TableHead>
                 <TableHead title="Dias que serão pagos (úteis menos férias, atestados e faltas)" className={cn(TH, 'px-2 text-center')}>Trab.</TableHead>
                 <TableHead title="Dias já pagos em meses anteriores que estão sendo descontados" className={cn(TH, 'px-2 text-center')}>Desc.</TableHead>
                 <TableHead className={cn(TH, 'px-2 text-right')}>Bruto</TableHead>

@@ -21,6 +21,7 @@ import {
   separarPraca,
   type Desconto,
   feriadosNacionaisEntre,
+  ehDiaNaoUtil,
   somarMeses,
 } from '@/lib/ajuda-custo';
 
@@ -545,7 +546,7 @@ async function carregarPreviaDashboard(): Promise<DadosDashboard> {
       supervisor: r.colaborador.supervisor ?? null,
       empresa: r.colaborador.empresa ?? null,
       salario: r.colaborador.salario ?? null,
-      parcial: r.dias.some((d) => !d.pago && !d.motivo?.startsWith('Feriado')),
+      parcial: r.dias.some((d) => !d.pago && !ehDiaNaoUtil(d.motivo)),
       bruto: r.bruto,
       descontos: r.totalDescontos,
       valor_pagar: valorTotalLancar(r.valorPagar, av),
@@ -620,7 +621,7 @@ export async function carregarDashboard(meses: number): Promise<DadosDashboard> 
     saldo_devedor: Number(i.saldo_devedor),
     dias_trabalhados: i.dias_trabalhados,
     listaDescontos: (i.detalhes?.descontos ?? []).map((d: any) => ({ data: d.data, valor: Number(d.valor), motivo: String(d.motivo ?? '') })),
-    parcial: (i.detalhes?.dias_excluidos ?? []).some((d: any) => !String(d.motivo ?? '').startsWith('Feriado')),
+    parcial: (i.detalhes?.dias_excluidos ?? []).some((d: any) => !ehDiaNaoUtil(String(d.motivo ?? ''))),
   }));
 
   // ocorrências do intervalo dos lançamentos até hoje (para "afastados hoje" sempre há dados)

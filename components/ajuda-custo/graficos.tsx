@@ -24,6 +24,7 @@ export const COR_TIPO: Record<TipoOcorrencia, string> = {
   atestado: COR.laranja,
   falta: COR.aqua,
   feriado_local: COR.magenta,
+  folga: '#eda100',
   desligamento: COR.grafite,
 };
 
@@ -214,7 +215,7 @@ export function BarrasHorizontais({ linhas, cor, vazio }: { linhas: LinhaBarra[]
   );
 }
 
-const TIPOS: TipoOcorrencia[] = ['ferias', 'atestado', 'falta', 'feriado_local', 'desligamento'];
+const TIPOS: TipoOcorrencia[] = ['ferias', 'atestado', 'falta', 'feriado_local', 'folga', 'desligamento'];
 
 /** Dias de ausência por mês, empilhados por tipo de ocorrência. */
 export function BarrasEmpilhadas({ meses }: { meses: { competencia: string; porTipo: Record<TipoOcorrencia, number> }[] }) {

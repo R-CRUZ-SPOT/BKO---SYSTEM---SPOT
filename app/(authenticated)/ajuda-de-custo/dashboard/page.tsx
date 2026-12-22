@@ -182,7 +182,7 @@ export default function DashboardPage() {
             }))}
           />
         </CartaoGrafico>
-        <CartaoGrafico className="xl:col-span-2" titulo="Dias de ausência por mês" subtitulo="Soma dos dias de férias, atestados, faltas e feriados locais de todos os promotores">
+        <CartaoGrafico className="xl:col-span-2" titulo="Dias de ausência por mês" subtitulo="Soma dos dias de férias, atestados, faltas, feriados locais e folgas de todos os promotores">
           <BarrasEmpilhadas meses={analise.ausencias} />
         </CartaoGrafico>
       </div>

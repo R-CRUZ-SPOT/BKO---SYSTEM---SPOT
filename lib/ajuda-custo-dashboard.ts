@@ -51,7 +51,7 @@ export function resumirPorMes(itens: ItemDash[]): MesResumo[] {
   return [...mapa.values()].sort((a, b) => a.competencia.localeCompare(b.competencia));
 }
 
-export type CategoriaDesconto = 'Atestado' | 'Falta' | 'Férias' | 'Feriado' | 'Outros';
+export type CategoriaDesconto = 'Atestado' | 'Falta' | 'Férias' | 'Feriado' | 'Folga' | 'Outros';
 
 export function categoriaDoMotivo(motivo: string): CategoriaDesconto {
   const m = motivo.toLowerCase();
@@ -59,6 +59,7 @@ export function categoriaDoMotivo(motivo: string): CategoriaDesconto {
   if (m.startsWith('falta')) return 'Falta';
   if (m.startsWith('férias') || m.startsWith('ferias')) return 'Férias';
   if (m.startsWith('feriado')) return 'Feriado';
+  if (m.startsWith('folga')) return 'Folga';
   return 'Outros';
 }
 
@@ -131,7 +132,7 @@ export function diasOcorrenciaPorMes(ocorrencias: OcorrenciaDash[], competencias
     const dias = diasDoMes(competencia);
     const primeiro = dias[0];
     const ultimo = dias[dias.length - 1];
-    const porTipo: Record<TipoOcorrencia, number> = { ferias: 0, atestado: 0, falta: 0, feriado_local: 0, desligamento: 0 };
+    const porTipo: Record<TipoOcorrencia, number> = { ferias: 0, atestado: 0, falta: 0, feriado_local: 0, folga: 0, desligamento: 0 };
     for (const o of ocorrencias) {
       const ini = o.data_inicio > primeiro ? o.data_inicio : primeiro;
       const fim = o.data_fim < ultimo ? o.data_fim : ultimo;
@@ -143,7 +144,7 @@ export function diasOcorrenciaPorMes(ocorrencias: OcorrenciaDash[], competencias
 }
 
 export function afastadosHoje(ocorrencias: OcorrenciaDash[], hoje: string) {
-  return ocorrencias.filter((o) => o.tipo !== 'feriado_local' && o.data_inicio <= hoje && hoje <= o.data_fim);
+  return ocorrencias.filter((o) => o.tipo !== 'feriado_local' && o.tipo !== 'folga' && o.data_inicio <= hoje && hoje <= o.data_fim);
 }
 
 /** Variação percentual entre dois valores; null se não há base de comparação. */

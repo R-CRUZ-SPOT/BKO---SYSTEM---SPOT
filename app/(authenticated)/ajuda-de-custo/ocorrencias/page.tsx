@@ -23,6 +23,7 @@ const COR: Record<TipoOcorrencia, string> = {
   atestado: 'bg-amber-50 text-amber-700 border-amber-100',
   falta: 'bg-rose-50 text-rose-700 border-rose-100',
   feriado_local: 'bg-purple-50 text-purple-700 border-purple-100',
+  folga: 'bg-emerald-50 text-emerald-700 border-emerald-100',
   desligamento: 'bg-zinc-800 text-white border-zinc-800',
 };
 
@@ -31,6 +32,7 @@ const AJUDA: Record<TipoOcorrencia, string> = {
   atestado: 'Dias já pagos no mês corrente são descontados; dias do mês seguinte não são pagos.',
   falta: 'Dia pago e não trabalhado: é descontado no próximo lançamento.',
   desligamento: 'Promotor desligado: informe o primeiro e o último dia. Os dias do período não são pagos, e dias já pagos nele são descontados na folha seguinte.',
+  folga: 'Folga concedida (ex.: Natal, Ano Novo). Os dias do período não são pagos, e dias já pagos nele são descontados na folha seguinte.',
   feriado_local: 'Feriado de um promotor específico. Feriado de cidade/estado deve ser lançado em Feriados, por praça (vale para todos e pode repetir todo ano).',
 };
 

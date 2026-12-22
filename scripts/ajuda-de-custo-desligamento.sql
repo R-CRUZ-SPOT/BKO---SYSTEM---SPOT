@@ -5,4 +5,4 @@
 ALTER TABLE public.ajuda_custo_ocorrencias DROP CONSTRAINT IF EXISTS ajuda_custo_ocorrencias_tipo_check;
 ALTER TABLE public.ajuda_custo_ocorrencias
   ADD CONSTRAINT ajuda_custo_ocorrencias_tipo_check
-  CHECK (tipo IN ('ferias', 'atestado', 'falta', 'feriado_local', 'desligamento'));
+  CHECK (tipo IN ('ferias', 'atestado', 'falta', 'feriado_local', 'folga', 'desligamento'));

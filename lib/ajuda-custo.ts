@@ -3,7 +3,7 @@
 // Regras (ver DOCUMENTATION.md > Ajuda de Custo):
 //  - O lançamento é feito por competência (mês seguinte ao mês corrente, ~dia 28).
 //  - Bruto = soma, para cada dia da competência, do valor do dia da semana do promotor,
-//    ignorando feriados e dias cobertos por ocorrência (férias, atestado, falta, feriado local).
+//    ignorando feriados e dias cobertos por ocorrência (férias, atestado, falta, feriado local, folga).
 //  - Descontos = dias que JÁ FORAM PAGOS em lançamentos anteriores (snapshot guardado em
 //    ajuda_custo_dias) e que agora estão cobertos por uma ocorrência/feriado.
 //  - Se descontos > bruto, paga 0 e o excedente vira saldo devedor, abatido no lançamento seguinte.
@@ -11,13 +11,14 @@
 // Este arquivo é puro (sem React/Supabase) para poder ser testado isoladamente.
 // Datas sempre como string 'YYYY-MM-DD' e competências como 'YYYY-MM'.
 
-export type TipoOcorrencia = 'ferias' | 'atestado' | 'falta' | 'feriado_local' | 'desligamento';
+export type TipoOcorrencia = 'ferias' | 'atestado' | 'falta' | 'feriado_local' | 'folga' | 'desligamento';
 
 export const TIPO_LABEL: Record<TipoOcorrencia, string> = {
   ferias: 'Férias',
   atestado: 'Atestado',
   falta: 'Falta',
   feriado_local: 'Feriado local',
+  folga: 'Folga',
   desligamento: 'Desligamento',
 };
 
@@ -342,9 +343,12 @@ function tarifaVigente(tarifas: Tarifa[], data: string): Tarifa | undefined {
   return escolhida;
 }
 
+/** Feriado e folga são dias em que ninguém era esperado: não contam como dia útil nem deixam o mês parcial. */
+export const ehDiaNaoUtil = (motivo?: string) => !!motivo && (motivo.startsWith('Feriado') || motivo.startsWith('Folga'));
+
 function ocorrenciaNoDia(ocorrencias: Ocorrencia[], data: string): Ocorrencia | undefined {
-  // Prioridade: desligamento > férias > atestado > falta > feriado local
-  const prioridade: TipoOcorrencia[] = ['desligamento', 'ferias', 'atestado', 'falta', 'feriado_local'];
+  // Prioridade: desligamento > férias > atestado > falta > feriado local > folga
+  const prioridade: TipoOcorrencia[] = ['desligamento', 'ferias', 'atestado', 'falta', 'feriado_local', 'folga'];
   const doDia = ocorrencias.filter((o) => o.data_inicio <= data && data <= o.data_fim);
   for (const tipo of prioridade) {
     const achada = doDia.find((o) => o.tipo === tipo);

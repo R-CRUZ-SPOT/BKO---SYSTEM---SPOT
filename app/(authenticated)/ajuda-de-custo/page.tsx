@@ -223,7 +223,7 @@ export default function CalculoPage() {
           {estimados.length > 0 && (
             <Aviso>
               <strong>{estimados.length} promotor(es)</strong> com desconto <strong>estimado</strong>: {nomeCompetencia(somarMeses(competencia, -1))} não está fechado no sistema, então o valor pago nesse mês foi
-              presumido (todos os dias com valor, exceto férias e feriados) e os dias com falta, atestado ou feriado local estão sendo descontados. Confira com o que foi realmente lançado antes de fechar:{' '}
+              presumido (todos os dias com valor, exceto férias e feriados) e os dias com falta, atestado, feriado local ou folga estão sendo descontados. Confira com o que foi realmente lançado antes de fechar:{' '}
               {estimados.slice(0, 8).map((r, i) => (
                 <span key={r.colaborador.id}>
                   {i > 0 && ', '}
