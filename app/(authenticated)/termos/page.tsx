@@ -32,6 +32,9 @@ interface Colaborador {
   matricula?: string;
 }
 
+// opção do seletor para gerar o termo em branco, preenchido à mão pelo responsável
+const SEM_COLABORADOR = 'sem_colaborador';
+
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
@@ -149,7 +152,7 @@ function UniformeDocument({
 
         <div className="w-80" style={{ marginTop: '4.5rem' }}>
           <div style={{ borderBottom: BORDA }}></div>
-          <p className="font-bold" style={{ marginTop: '0.5rem', fontWeight: 700 }}>{colaborador?.nome || '______________________________________'}</p>
+          {colaborador && <p className="font-bold" style={{ marginTop: '0.5rem', fontWeight: 700 }}>{colaborador.nome}</p>}
           <p className="text-xs" style={{ marginTop: '0.25rem' }}>ASSINATURA</p>
         </div>
       </div>
@@ -261,7 +264,7 @@ function TermoDocument({
             Declaro estar ciente sobre a necessidade de conservação dele no exercício do trabalho, bem como
             comprometo devolvê-lo ao término de meu contrato de trabalho e/ou quando solicitado. Caso aconteça
             alguma ocorrência fora do período de trabalho e/ou a devolução do aparelho não ocorra, tenho ciência e
-            autorizo que a empresa efetue o desconto de <strong>{formatCurrency(totalValue)}</strong> dos meus vencimentos ou relativo às minhas verbas rescisórias.
+            autorizo que a empresa efetue o desconto de <strong>{produtos.length > 0 ? formatCurrency(totalValue) : 'R$ ______________'}</strong> dos meus vencimentos ou relativo às minhas verbas rescisórias.
           </p>
           <p className="text-justify mb-8 print:mb-4 leading-relaxed print:leading-snug">
             Declaro estar ciente também de que o equipamento/material NÃO possui nenhum tipo de cobertura
@@ -298,7 +301,7 @@ function TermoDocument({
 
         <div className="w-80 space-y-2 print:space-y-1">
           <div className="border-b border-black"></div>
-          <p className="font-bold">{colaborador?.nome || '______________________________________'}</p>
+          {colaborador ? <p className="font-bold">{colaborador.nome}</p> : <p className="text-xs">ASSINATURA</p>}
         </div>
       </div>
 
@@ -584,9 +587,10 @@ export default function TermosPage() {
                     }}
                   >
                     <SelectTrigger className="h-12 bg-zinc-50/50 border-zinc-200">
-                      <SelectValue>{selectedColaborador?.nome || "Selecione o colaborador"}</SelectValue>
+                      <SelectValue>{selectedColaborador?.nome || (selectedColaboradorId === SEM_COLABORADOR ? 'Sem colaborador (em branco)' : 'Selecione o colaborador')}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={SEM_COLABORADOR}>Sem colaborador (em branco)</SelectItem>
                       {colaboradores.map(c => (
                         <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>
                       ))}
@@ -789,7 +793,7 @@ export default function TermosPage() {
             <DialogTitle>Adicionar Item</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            {modo === 'individual' && selectedColaboradorId ? (
+            {modo === 'individual' && selectedColaborador ? (
               <Button
                 type="button"
                 variant="outline"
@@ -800,7 +804,7 @@ export default function TermosPage() {
                 <Smartphone className="w-4 h-4" />
                 {isLoadingIMEI ? "Carregando..." : "Carregar Aparelho Vinculado"}
               </Button>
-            ) : modo === 'individual' ? (
+            ) : modo === 'individual' && selectedColaboradorId !== SEM_COLABORADOR ? (
                <div className="text-xs text-amber-600 bg-amber-50 p-2 text-center rounded border border-amber-200">
                  Selecione um colaborador primeiro para carregar o IMEI automaticamente.
                </div>
